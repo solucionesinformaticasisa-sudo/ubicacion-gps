@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Compartir ubicación</title>
+
+
+    <style>
+
+        body {
+
+            font-family: Arial, sans-serif;
+
+            text-align: center;
+
+            margin: 0;
+
+            padding: 30px;
+
+            background: #f2f2f2;
+
+        }
+
+
+        .contenedor {
+
+            max-width: 450px;
+
+            margin: auto;
+
+            background: white;
+
+            padding: 30px;
+
+            border-radius: 15px;
+
+            box-shadow:
+                0 3px 15px rgba(0,0,0,0.15);
+
+        }
+
+
+        h1 {
+
+            color: #333;
+
+        }
+
+
+        p {
+
+            color: #555;
+
+            line-height: 1.5;
+
+        }
+
+
+        button {
+
+            width: 100%;
+
+            padding: 15px;
+
+            font-size: 18px;
+
+            border: none;
+
+            border-radius: 8px;
+
+            cursor: pointer;
+
+            background: #0078d7;
+
+            color: white;
+
+        }
+
+
+        button:hover {
+
+            background: #005fa3;
+
+        }
+
+
+        #resultado {
+
+            margin-top: 25px;
+
+            padding: 15px;
+
+            background: #eee;
+
+            border-radius: 8px;
+
+            word-break: break-word;
+
+            line-height: 1.7;
+
+        }
+
+
+        a {
+
+            display: block;
+
+            margin-top: 20px;
+
+            padding: 12px;
+
+            background: #28a745;
+
+            color: white;
+
+            text-decoration: none;
+
+            border-radius: 8px;
+
+            font-size: 18px;
+
+        }
+
+
+        a:hover {
+
+            background: #218838;
+
+        }
+
+
+        .advertencia {
+
+            margin-top: 20px;
+
+            font-size: 13px;
+
+            color: #777;
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="contenedor">
+
+
+    <h1>📍 Compartir ubicación</h1>
+
+
+    <p>
+
+        Presione el botón para compartir
+
+        su ubicación actual.
+
+    </p>
+
+
+    <button onclick="obtenerUbicacion()">
+
+        📍 COMPARTIR MI UBICACIÓN
+
+    </button>
+
+
+    <div id="resultado">
+
+        Esperando autorización...
+
+    </div>
+
+
+    <div class="advertencia">
+
+        Su ubicación solamente será obtenida
+
+        si usted autoriza el permiso solicitado
+
+        por el navegador.
+
+    </div>
+
+
+</div>
+
+
+
+<script>
+
+
+function obtenerUbicacion() {
+
+
+    const resultado =
+
+        document.getElementById("resultado");
+
+
+    // Comprobar si el navegador permite GPS
+
+    if (!navigator.geolocation) {
+
+
+        resultado.innerHTML =
+
+            "❌ Este dispositivo o navegador " +
+
+            "no permite obtener la ubicación.";
+
+
+        return;
+
+    }
+
+
+    resultado.innerHTML =
+
+        "📡 Solicitando ubicación..." +
+
+        "<br><br>" +
+
+        "Por favor, permita el acceso " +
+
+        "a la ubicación cuando el navegador " +
+
+        "lo solicite.";
+
+
+
+    navigator.geolocation.getCurrentPosition(
+
+
+        function(posicion) {
+
+
+            // Obtener latitud
+
+            const latitud =
+
+                posicion.coords.latitude;
+
+
+            // Obtener longitud
+
+            const longitud =
+
+                posicion.coords.longitude;
+
+
+            // Obtener precisión
+
+            const precision =
+
+                posicion.coords.accuracy;
+
+
+            // Crear enlace de Google Maps
+
+            const mapa =
+
+                "https://www.google.com/maps?q=" +
+
+                latitud +
+
+                "," +
+
+                longitud;
+
+
+
+            // Mostrar información
+
+            resultado.innerHTML =
+
+                "<strong>✅ Ubicación obtenida</strong>" +
+
+                "<br><br>" +
+
+                "📍 Latitud: " +
+
+                latitud.toFixed(6) +
+
+                "<br>" +
+
+                "📍 Longitud: " +
+
+                longitud.toFixed(6) +
+
+                "<br><br>" +
+
+                "🎯 Precisión aproximada: " +
+
+                precision.toFixed(0) +
+
+                " metros";
+
+
+
+            // Crear botón para Google Maps
+
+            const enlace =
+
+                document.createElement("a");
+
+
+            enlace.href = mapa;
+
+
+            enlace.target = "_blank";
+
+
+            enlace.rel = "noopener";
+
+
+            enlace.innerText =
+
+                "🗺️ VER UBICACIÓN EN GOOGLE MAPS";
+
+
+            resultado.appendChild(enlace);
+
+
+        },
+
+
+        function(error) {
+
+
+            if (error.code === 1) {
+
+
+                resultado.innerHTML =
+
+                    "❌ No se autorizó el acceso " +
+
+                    "a la ubicación.";
+
+
+            }
+
+
+            else if (error.code === 2) {
+
+
+                resultado.innerHTML =
+
+                    "❌ No fue posible determinar " +
+
+                    "la ubicación.";
+
+
+            }
+
+
+            else if (error.code === 3) {
+
+
+                resultado.innerHTML =
+
+                    "❌ Se agotó el tiempo para " +
+
+                    "obtener la ubicación.";
+
+
+            }
+
+
+            else {
+
+
+                resultado.innerHTML =
+
+                    "❌ Ocurrió un error al obtener " +
+
+                    "la ubicación.";
+
+            }
+
+
+        },
+
+
+        {
+
+            enableHighAccuracy: true,
+
+            timeout: 30000,
+
+            maximumAge: 0
+
+        }
+
+
+    );
+
+}
+
+
+</script>
+
+
+</body>
+
+</html>
